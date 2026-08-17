@@ -63,6 +63,7 @@ fprintf('  Variance: %.2f\n', var_units);
 fprintf('  Standard Deviation: %.2f\n', std_units);
 fprintf('\nSample Size: %d\n', n);
 %% Analysis on Discount - Bar Graph
+figure;
 discount_levels = [0 5 10 15 20 30];
 avgunits = zeros(size(discount_levels));
 for i = 1:length(discount_levels)
@@ -75,18 +76,22 @@ bar(discount_table.DiscountPercent, discount_table.AverageUnitsSold);
 xlabel('Discount Percentage');
 ylabel('Average Units Sold');
 title('Average Units Sold by Discount Percentage');
+grid on;
 %% Analysis on Discount - Box Plot
+figure;
 boxplot(cleandata.units_sold, cleandata.discount_percent);
 xlabel('Discount Percentage');
 ylabel('Units Sold');
 title('Distribution of Units Sold by Discount Percentage');
+grid on;
 %% Analysis on Discount - Scatter Plot
+figure;
 scatter(cleandata.discount_percent, cleandata.units_sold, 10, 'filled', ...
     'MarkerFaceAlpha', 0.2, 'MarkerEdgeAlpha', 0.2);
 xlabel('Discount Percentage');
 ylabel('Units Sold');
 title('Discount Percentage vs. Units Sold');
-grid on
+grid on;
 %% Finding correlation
 r = corr(cleandata.discount_percent, cleandata.units_sold);
 %% Hypothesis Test
