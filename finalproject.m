@@ -5,32 +5,31 @@ head(data);
 size(data);
 data.Properties.VariableNames
 %% Clean data
-%Remove future order_dates
-future = data.order_date > datetime('today');
-numfuture = sum(future);
-futurepct = 100 * numfuture / height(data);
-%% Validate Dataset
-% Check for missing values
-missingCount = sum(ismissing(data));
-%Check date range
-min(data.order_date)
-max(data.order_date)
-%Identify future orders
-futureRows = data.order_date > datetime('today');
+% Set historical data cutoff
+cutoffDate = datetime(2026,8,16);
 
-%Calculate number and percentage of future orders
+% Identify future-dated orders
+futureRows = data.order_date > cutoffDate;
 numFuture = sum(futureRows);
 futurePct = 100 * numFuture / height(data);
-%Filter out the rows that are dated in the future
-%With a cutoff for 8/16/2026, only consider on or before the cutoff date
-validrows = data.order_date <= datetime(2026,8,16);
-filtereddata = data(validrows, :);
-max(filtereddata.order_date);
-%Remove duplicates
+% Keep only observations on or before the cutoff date
+validrows = data.order_date <= cutoffDate;
+
+% Remove duplicate order IDs
 [~, idx] = unique(data.order_id, 'stable');
 validrows = validrows & ismember((1:height(data))', idx);
+
+% Create final cleaned dataset
 cleandata = data(validrows, :);
-writetable(cleandata, 'cleaned_shoesdataset.csv')
+writetable(cleandata, 'cleaned_shoesdataset.csv');
+
+% Verify final date range
+min(cleandata.order_date)
+max(cleandata.order_date)
+fprintf('\n--- Final Cleaned Dataset ---\n');
+fprintf('Observations: %d\n', height(cleandata));
+fprintf('Start Date: %s\n', datetime(min(cleandata.order_date)));
+fprintf('End Date: %s\n', datetime(max(cleandata.order_date)));
 %% Form hypothesis and steps 1-2 of the hypothesis test
 %Significance level 
 alpha = 0.05;
@@ -45,7 +44,7 @@ mean_units = mean(cleandata.units_sold);
 median_units = median(cleandata.units_sold);
 range_units = max(cleandata.units_sold) - min(cleandata.units_sold);
 var_units = var(cleandata.units_sold);
-std_units = std(cleandata.discount_percent);
+std_units = std(cleandata.units_sold);
 %Grab sample size
 n = height(cleandata);
 %Print out the statistics
